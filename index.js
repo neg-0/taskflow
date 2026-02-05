@@ -18,32 +18,42 @@ function saveTasks(tasks) {
   fs.writeFileSync(TASKS_FILE, JSON.stringify(tasks, null, 2));
 }
 
-// Add a new task
-function addTask(title) {
+// Add a new task with optional priority
+function addTask(title, priority = 'normal') {
   const tasks = loadTasks();
   const task = {
     id: tasks.length + 1,
     title,
+    priority,
     completed: false,
     createdAt: new Date().toISOString()
   };
   tasks.push(task);
   saveTasks(tasks);
-  console.log(`✅ Added task #${task.id}: "${title}"`);
+  const priorityIcon = priority === 'high' ? '🔴' : priority === 'low' ? '🟢' : '🟡';
+  console.log(`✅ Added ${priorityIcon} task #${task.id}: "${title}"`);
 }
 
 // List all tasks
-function listTasks() {
-  const tasks = loadTasks();
+function listTasks(filter = 'all') {
+  let tasks = loadTasks();
+  
+  if (filter === 'done') {
+    tasks = tasks.filter(t => t.completed);
+  } else if (filter === 'pending') {
+    tasks = tasks.filter(t => !t.completed);
+  }
+  
   if (tasks.length === 0) {
-    console.log('📭 No tasks yet. Add one with: node index.js add "Your task"');
+    console.log('📭 No tasks found.');
     return;
   }
   
   console.log('\n📋 Your Tasks:\n');
   tasks.forEach(task => {
     const status = task.completed ? '✅' : '⬜';
-    console.log(`  ${status} #${task.id} - ${task.title}`);
+    const priorityIcon = task.priority === 'high' ? '🔴' : task.priority === 'low' ? '🟢' : '🟡';
+    console.log(`  ${status} ${priorityIcon} #${task.id} - ${task.title}`);
   });
   console.log('');
 }
